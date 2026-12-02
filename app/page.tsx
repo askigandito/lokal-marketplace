@@ -27,10 +27,11 @@ const categories = [
 ];
 
 const formatPrice = (price: number) =>
-  new Intl.NumberFormat("id-ID", {
+  new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(price);
 
 export default function Home() {
@@ -73,11 +74,9 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-gray-50 text-gray-900">
-
       {/* NAVBAR */}
       <nav className="sticky top-0 z-50 border-b bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
-
           <Link href="/" className="text-3xl font-black tracking-tight text-blue-600">
             LOKAL<span className="text-gray-900">.</span>
           </Link>
@@ -107,7 +106,6 @@ export default function Home() {
       {/* HERO */}
       <section className="mx-auto max-w-7xl px-6 py-14 md:py-20">
         <div className="rounded-3xl bg-blue-600 px-8 py-12 text-white md:px-16 md:py-16">
-
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-blue-200">
             Community Marketplace
           </p>
@@ -143,7 +141,6 @@ export default function Home() {
 
       {/* MARKETPLACE */}
       <section className="mx-auto max-w-7xl px-6 pb-20">
-
         <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="mb-2 text-sm font-semibold text-blue-600">
@@ -209,7 +206,6 @@ export default function Home() {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-
             {filteredListings.map((item) => (
               <Link
                 href={`/listing/${item.id}`}
@@ -249,7 +245,6 @@ export default function Home() {
                 </div>
               </Link>
             ))}
-
           </div>
         )}
       </section>
@@ -262,7 +257,6 @@ export default function Home() {
           <p>© 2026 LOKAL Marketplace</p>
         </div>
       </footer>
-
     </main>
   );
 }
