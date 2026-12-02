@@ -24,3 +24,34 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* LOKAL Marketplace - Global Theme Fix */
+
+html,
+body {
+  background-color: #f9fafb;
+  color: #111827;
+}
+
+input,
+textarea,
+select {
+  color: #111827 !important;
+  background-color: #ffffff !important;
+  border-color: #d1d5db;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af !important;
+  opacity: 1;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background-color: #bfdbfe;
+  color: #1e3a8a;
+}
