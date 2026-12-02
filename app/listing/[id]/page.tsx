@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
@@ -15,20 +15,25 @@ type Listing = {
   category: string;
   image_url: string | null;
   created_at: string;
+  status: string;
 };
 
 export default function ListingDetail() {
   const params = useParams();
-  const router = useRouter();
   const id = params.id as string;
 
   const [listing, setListing] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
+
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState("");
+
+  const [checkoutEmail, setCheckoutEmail] = useState("");
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutStatus, setCheckoutStatus] = useState("");
 
   useEffect(() => {
     async function fetchListing() {
@@ -77,11 +82,53 @@ export default function ListingDetail() {
     setSending(false);
   }
 
+  async function startCheckout(e: React.FormEvent) {
+    e.preventDefault();
+    setCheckoutStatus("");
+
+    if (!listing) return;
+
+    setCheckoutLoading(true);
+
+    try {
+      const response = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          listingId: listing.id,
+          buyerEmail: checkoutEmail.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to start checkout.");
+      }
+
+      if (!data.url) {
+        throw new Error("Stripe Checkout URL was not returned.");
+      }
+
+      window.location.href = data.url;
+    } catch (error) {
+      setCheckoutStatus(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
+      );
+      setCheckoutLoading(false);
+    }
+  }
+
   const price = listing
-    ? new Intl.NumberFormat("id-ID", {
+    ? new Intl.NumberFormat("en-US", {
         style: "currency",
-        currency: "IDR",
-        maximumFractionDigits: 0,
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
       }).format(Number(listing.price))
     : "";
 
@@ -107,13 +154,11 @@ export default function ListingDetail() {
   return (
     <main className="min-h-screen bg-gray-50 px-5 py-10 text-gray-900">
       <div className="mx-auto max-w-6xl">
-
         <Link href="/" className="font-semibold text-blue-600">
           ← Back to Marketplace
         </Link>
 
         <div className="mt-8 grid gap-10 md:grid-cols-2">
-
           <div className="overflow-hidden rounded-3xl bg-white shadow-sm">
             {listing.image_url ? (
               <img
@@ -152,6 +197,45 @@ export default function ListingDetail() {
               <p className="text-sm text-gray-500">Seller contact</p>
               <p className="mt-1 font-semibold">{listing.email}</p>
             </div>
+
+            {listing.status === "available" ? (
+              <div className="mt-8 rounded-3xl border bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-bold">Buy this item</h2>
+                <p className="mt-2 text-sm text-gray-500">
+                  Enter your email to continue to secure Stripe Checkout.
+                </p>
+
+                <form onSubmit={startCheckout} className="mt-5 space-y-4">
+                  <input
+                    required
+                    type="email"
+                    maxLength={254}
+                    value={checkoutEmail}
+                    onChange={(e) => setCheckoutEmail(e.target.value)}
+                    placeholder="Your email"
+                    className="w-full rounded-xl border bg-white px-4 py-3 text-gray-900 placeholder:text-gray-400"
+                  />
+
+                  {checkoutStatus && (
+                    <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                      {checkoutStatus}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={checkoutLoading}
+                    className="w-full rounded-full bg-blue-600 py-4 font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {checkoutLoading ? "Connecting to Stripe..." : "Buy Now →"}
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <div className="mt-8 rounded-2xl bg-gray-200 p-5 text-center font-bold text-gray-600">
+                This item has been sold or is unavailable.
+              </div>
+            )}
 
             <div className="mt-8 rounded-3xl border bg-white p-6 shadow-sm">
               <h2 className="text-xl font-bold">Message Seller</h2>

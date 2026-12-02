@@ -193,7 +193,7 @@ export default function CreateListing() {
 
           <div>
             <label className="mb-2 block font-semibold text-gray-900">
-              Price (IDR) *
+              Price (USD) *
             </label>
             <input
               required
@@ -202,7 +202,7 @@ export default function CreateListing() {
               step="1"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              placeholder="1500000"
+              placeholder="25.00"
               className={inputClass}
             />
           </div>
